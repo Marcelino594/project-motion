@@ -211,10 +211,21 @@ export async function loadShapeAsset(
     memoryCache.set(cacheKey, remoteData);
     await writeLocalAsset(SHAPES_DIR, filename, remoteData);
     onStatus?.('Downloaded & cached');
-    return { source: 'remote', svgData: remoteData, texture: await svgToTexture(remoteData) };
+    // Wrap texture conversion: a broken SVG must never crash the main thread
+    let texture: PIXI.Texture | null = null;
+    try { texture = await svgToTexture(remoteData); } catch (e) {
+      console.warn(`[AssetLoader] svgToTexture failed for "${keyword}", using fallback:`, e);
+    }
+    if (!texture) {
+      console.warn(`[AssetLoader] Asset not found, using geometric fallback for: "${keyword}"`);
+      onStatus?.('Using geometric fallback');
+      return { source: 'fallback', svgData: null, texture: null };
+    }
+    return { source: 'remote', svgData: remoteData, texture };
   }
 
-  // 4. Fallback
+  // 4. Fallback — log exactly what failed so the developer knows what to add
+  console.warn(`[AssetLoader] Asset not found, using geometric fallback for: "${keyword}"`);
   onStatus?.('Using geometric fallback');
   return { source: 'fallback', svgData: null, texture: null };
 }

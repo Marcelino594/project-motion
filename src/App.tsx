@@ -3,15 +3,15 @@ import * as PIXI from 'pixi.js';
 import gsap from 'gsap';
 import {
   Play, Download, Wand2, Loader2, Video, RotateCcw,
-  Sparkles, Palette, Activity, Gauge, Maximize, Pause, SlidersHorizontal
+  Sparkles, Palette, Activity, Gauge, Maximize, Pause, SlidersHorizontal, Key
 } from 'lucide-react';
 import { PixiCanvas } from './components/PixiCanvas';
-import { TimelineScrubber } from './components/TimelineScrubber';
-import { parsePrompt } from './lib/parser';
 import { ParsedIntent, BackgroundIntent } from './lib/types';
 import { ExportManager } from './lib/exporter';
 import { playAnimation } from './lib/animationRegistry';
 import { loadShapeAsset } from './lib/assetLoader';
+import { parseWithAI } from './lib/aiParser';
+import type { ParseSource } from './lib/aiParser';
 
 // ─────────────────────────────────────────────
 // Color hex map (shape fill)
@@ -82,6 +82,14 @@ function App() {
   const [engineReady, setEngineReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [exportDuration, setExportDuration] = useState(8); // Default to 8s
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [aiThinking, setAiThinking] = useState(false);
+  const [parseSource, setParseSource] = useState<ParseSource | null>(null);
+  const [apiKey, setApiKey] = useState(() => localStorage.getItem('gemini_api_key') || '');
+
+  useEffect(() => {
+    localStorage.setItem('gemini_api_key', apiKey);
+  }, [apiKey]);
 
 
   const pixiAppRef = useRef<PIXI.Application | null>(null);
@@ -90,9 +98,7 @@ function App() {
   const sceneTimelineRef = useRef<gsap.core.Timeline | null>(null); // Isolated Scene Timeline
   const exporterRef = useRef<ExportManager | null>(null);
 
-  // Scrubber state
-  const [currentTime, setCurrentTime] = useState(0);
-  const [totalDuration, setTotalDuration] = useState(0);
+
 
   const handleInit = useCallback((app: PIXI.Application) => {
     pixiAppRef.current = app;
@@ -197,15 +203,7 @@ function App() {
     }
 
     // Create new isolated scene timeline
-    const sceneTl = gsap.timeline({
-      onUpdate: () => {
-        // Sync scrubber UI
-        setCurrentTime(sceneTl.time());
-        // Clamp UI duration to something reasonable if timeline is infinite (repeat: -1)
-        const dur = sceneTl.duration();
-        setTotalDuration(dur > 100000 ? 10 : dur);
-      }
-    });
+    const sceneTl = gsap.timeline();
     sceneTimelineRef.current = sceneTl;
     // Remove previous shape(s)
     const stage = app.stage;
@@ -459,8 +457,37 @@ function App() {
     setIsPlaying(true);
   };
 
-  const handleGenerate = () => {
-    const intent = parsePrompt(prompt);
+  /** Show a self-dismissing toast for 4 seconds. */
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 4000);
+  };
+
+  const handleGenerate = async () => {
+    if (aiThinking || isGenerating) return;
+    setAiThinking(true);
+    setParseSource(null);
+
+    const result = await parseWithAI(prompt, apiKey, (msg) => setAssetStatus(msg));
+
+    setAiThinking(false);
+    setParseSource(result.source);
+
+    if (result.error && result.source === 'nlp-fallback') {
+      showToast(`⚠ AI unavailable — using keyword parser`);
+    }
+
+    // Unknown-intent guard (applies to both AI and NLP fallback)
+    const intent = result.intent;
+    const hasShape = !!intent.shape;
+    const hasAnim  = !!intent.animation;
+    const hasColor = !!intent.color;
+    if (!hasShape && !hasAnim && !hasColor) {
+      const msg = `Unrecognized command intent: "${prompt.trim()}"`;
+      console.warn('[Parser]', msg);
+      showToast(msg);
+    }
+
     setParsedContext(intent);
     renderScene(intent);
   };
@@ -497,8 +524,6 @@ function App() {
       // Re-render default bg
       renderBackground(pixiAppRef.current, null);
     }
-    setCurrentTime(0);
-    setTotalDuration(0);
   };
 
   // ─────────────────────────────────────────
@@ -519,13 +544,7 @@ function App() {
     setIsPlaying(true);
   };
 
-  const handleScrub = (val: number) => {
-    if (!sceneTimelineRef.current) return;
-    sceneTimelineRef.current.pause();
-    setIsPlaying(false);
-    sceneTimelineRef.current.seek(val);
-    setCurrentTime(val);
-  };
+
 
   // ─────────────────────────────────────────
   // Export
@@ -656,10 +675,18 @@ function App() {
           <div className="flex space-x-2">
             <button
               onClick={handleGenerate}
-              disabled={isExporting || isGenerating}
+              disabled={isExporting || isGenerating || aiThinking}
               className="flex-1 py-3 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 active:scale-[0.98] text-white rounded-xl font-semibold transition-all flex items-center justify-center space-x-2 shadow-[0_0_15px_rgba(99,102,241,0.2)] border border-indigo-500/30 disabled:opacity-50"
             >
-              {isGenerating ? (
+              {aiThinking ? (
+                <>
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-300 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-200" />
+                  </span>
+                  <span className="text-violet-100">AI is thinking…</span>
+                </>
+              ) : isGenerating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin text-indigo-200" />
                   <span>Rendering...</span>
@@ -680,6 +707,18 @@ function App() {
               <RotateCcw className="w-4 h-4" />
             </button>
           </div>
+
+          {/* Parse source badge — shows which parser was used */}
+          {parseSource && (
+            <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold w-fit border ${
+              parseSource === 'ai'
+                ? 'bg-violet-500/10 border-violet-500/30 text-violet-300'
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+            }`}>
+              <div className={`w-1.5 h-1.5 rounded-full ${parseSource === 'ai' ? 'bg-violet-400' : 'bg-amber-400'}`} />
+              {parseSource === 'ai' ? '✦ Gemini AI' : '⚙ NLP Fallback'}
+            </div>
+          )}
 
           {/* Inspiration as Premium Chips */}
           <div className="space-y-3 pt-2">
@@ -762,6 +801,20 @@ function App() {
         {/* Subtle grid backdrop */}
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiLz48L3N2Zz4=')] opacity-50 z-0 mask-radial-fade" />
 
+        {/* AI Settings (API Key Input) */}
+        <div className="w-full max-w-5xl flex justify-end mb-3 z-10 px-1">
+          <div className="bg-[#121214] border border-[#27272a] px-3 py-1.5 rounded-xl flex items-center space-x-2 shadow-lg focus-within:border-amber-500/50 focus-within:ring-1 focus-within:ring-amber-500/20 transition-all">
+            <Key className="w-3.5 h-3.5 text-amber-400" />
+            <input
+              type="password"
+              placeholder="Enter Gemini API Key..."
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              className="bg-transparent border-none text-[11px] text-zinc-300 focus:outline-none font-mono w-56 placeholder-zinc-600"
+            />
+          </div>
+        </div>
+
         {/* Playback & Viewport Stats */}
         <div className="w-full max-w-5xl flex justify-between items-end mb-4 z-10 px-1">
           <div className="flex items-center space-x-3">
@@ -814,14 +867,17 @@ function App() {
             </div>
           )}
         </div>
-
-        {/* Timeline Scrubber */}
-        <TimelineScrubber
-          currentTime={currentTime}
-          totalDuration={totalDuration}
-          onScrub={handleScrub}
-        />
       </div>
+
+      {/* ── Unknown-prompt Toast (fixed top-centre) ── */}
+      {toastMsg && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-3 bg-[#1c1c1f]/95 border border-amber-500/40 rounded-xl shadow-2xl backdrop-blur-md animate-fadeIn">
+          <div className="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0" />
+          <span className="text-[12px] text-amber-300 font-mono font-medium max-w-[480px] truncate">
+            {toastMsg}
+          </span>
+        </div>
+      )}
 
       {/* ── RIGHT PANEL (Properties Inspector) ── */}
       {parsedContext && (

@@ -16,17 +16,42 @@ const RANGE_WORDS: Record<string, string> = {
 
 // ── Shape ──
 const SHAPE_SYNONYMS: Record<string, string> = {
+  // Circles / orbs
   'circle':'circle','circles':'circle','dot':'circle','dots':'circle',
-  'ball':'circle','balls':'circle','sphere':'circle','round':'circle',
-  'oval':'circle','ring':'circle','orb':'circle','bubble':'circle',
+  'ball':'circle','balls':'circle','sphere':'circle','spheres':'circle',
+  'round':'circle','oval':'circle','ring':'circle','orb':'circle','bubble':'circle','ellipse':'circle',
+  // Squares / rects
   'square':'square','squares':'square','box':'square','boxes':'square',
-  'cube':'square','block':'square',
-  'rect':'rectangle','rectangle':'rectangle','rectangles':'rectangle',
+  'cube':'square','cubes':'square','block':'square','blocks':'square',
+  'rect':'rectangle','rectangle':'rectangle','rectangles':'rectangle','bar':'rectangle',
+  // Triangles
   'triangle':'triangle','triangles':'triangle','tri':'triangle',
-  'pyramid':'triangle','wedge':'triangle','cone':'triangle',
+  'pyramid':'triangle','wedge':'triangle','cone':'triangle','arrow':'triangle',
+  // Polygons
   'polygon':'polygon','polygons':'polygon','poly':'polygon',
-  'hexagon':'hexagon','pentagon':'polygon','octagon':'polygon',
-  'star':'star','stars':'star','heart':'heart','hearts':'heart',
+  'hexagon':'hexagon','hex':'hexagon','pentagon':'polygon','octagon':'polygon',
+  'diamond':'polygon','rhombus':'polygon',
+  // Stars & decorative
+  'star':'star','stars':'star','asterisk':'star',
+  'heart':'heart','hearts':'heart','love':'heart',
+  // Misc assets (trigger Iconify lookup)
+  'rocket':'rocket','rocketship':'rocket','spaceship':'rocket','spacecraft':'rocket',
+  'car':'car','vehicle':'car','auto':'car','automobile':'car',
+  'logo':'logo','icon':'logo','badge':'logo',
+  'text':'text','word':'text','label':'text','letter':'text','letters':'text',
+  'moon':'moon','crescent':'moon',
+  'sun':'sun','sunshine':'sun',
+  'tree':'tree','plant':'tree',
+  'house':'house','home':'house','building':'house',
+  'crown':'crown','king':'crown',
+  'lightning':'lightning','bolt':'lightning','thunder':'lightning',
+  'fire':'fire','flame':'fire','flames':'fire',
+  'snowflake':'snowflake','snow':'snowflake',
+  'cloud':'cloud','clouds':'cloud',
+  'flag':'flag',
+  'eye':'eye',
+  'music':'music','note':'music','notes':'music',
+  'shield':'shield','crest':'shield',
 };
 
 // ── Color ──
@@ -46,74 +71,101 @@ const COLOR_SYNONYMS: Record<string, string> = {
 
 // ── Animation: multi-word phrases (checked first) ──
 const ANIMATION_PHRASES: [string, string][] = [
+  // Slide from direction
   ['slide from left','slideFromLeft'],['fly from left','slideFromLeft'],['enter from left','slideFromLeft'],
-  ['come from left','slideFromLeft'],['enter left','slideFromLeft'],['from the left','slideFromLeft'],
+  ['come from left','slideFromLeft'],['enter left','slideFromLeft'],['from the left','slideFromLeft'],['coming from left','slideFromLeft'],
   ['slide from right','slideFromRight'],['fly from right','slideFromRight'],['enter from right','slideFromRight'],
   ['come from right','slideFromRight'],['enter right','slideFromRight'],['from the right','slideFromRight'],
   ['slide from top','slideFromTop'],['fly from top','slideFromTop'],['enter from top','slideFromTop'],
   ['drop in','slideFromTop'],['drop down','slideFromTop'],['from the top','slideFromTop'],['from above','slideFromTop'],
+  ['fall from top','slideFromTop'],['falling from top','slideFromTop'],
   ['slide from bottom','slideFromBottom'],['fly from bottom','slideFromBottom'],['enter from bottom','slideFromBottom'],
   ['rise up','slideFromBottom'],['from the bottom','slideFromBottom'],['from below','slideFromBottom'],
-  ['fade in','fadeIn'],['fades in','fadeIn'],['fading in','fadeIn'],
+  ['pop up','slideFromBottom'],['coming up','slideFromBottom'],
+  // Fades
+  ['fade in','fadeIn'],['fades in','fadeIn'],['fading in','fadeIn'],['fade into view','fadeIn'],
+  ['fade out','fade'],['fades out','fade'],['fading out','fade'],
+  // Combos
   ['rubber band','rubberBand'],['squash and stretch','rubberBand'],
-  ['figure 8','figure8'],['figure eight','figure8'],['infinity path','figure8'],
-  ['sine wave','sineWave'],['wave motion','sineWave'],
+  ['figure 8','figure8'],['figure eight','figure8'],['infinity path','figure8'],['infinity loop','figure8'],
+  ['sine wave','sineWave'],['wave motion','sineWave'],['wave pattern','sineWave'],
   ['gravity bounce','gravityBounce'],['realistic bounce','gravityBounce'],['physics bounce','gravityBounce'],
-  ['drop and bounce','gravityBounce'],['drop a bouncing','gravityBounce'],
-  ['elastic snap','elasticSnap'],['snap in','elasticSnap'],
+  ['drop and bounce','gravityBounce'],['drop a bouncing','gravityBounce'],['falling bounce','gravityBounce'],
+  ['elastic snap','elasticSnap'],['snap in','elasticSnap'],['spring snap','elasticSnap'],
+  // Scale
+  ['grow and shrink','pulse'],['scale up','popIn'],['scale down','fade'],
+  ['zoom in','popIn'],['zoom out','fade'],
+  // Continuous
+  ['go around','orbit'],['fly around','orbit'],['circle around','orbit'],
+  ['go up and down','hover'],['move up and down','hover'],
+  ['back and forth','slide'],['left and right','slide'],
+  ['spin around','spin'],['rotate around','spin'],
 ];
 
 // ── Animation: single-word ──
 const ANIMATION_WORDS: Record<string, string> = {
   // popIn
-  'pop':'popIn','popping':'popIn','appear':'popIn','appearing':'popIn','intro':'popIn',
+  'pop':'popIn','popping':'popIn','appear':'popIn','appearing':'popIn','intro':'popIn','popup':'popIn',
+  'explode':'popIn','burst':'popIn',
   // spin
   'spin':'spin','spinning':'spin','spins':'spin','rotate':'spin','rotating':'spin',
   'rotation':'spin','rotates':'spin','turn':'spin','turning':'spin','twirl':'spin','twirling':'spin',
+  'whirl':'spin','whirling':'spin','revolve':'spin',
   // hover
   'hover':'hover','hovering':'hover','hovers':'hover','float':'hover','floating':'hover',
   'floats':'hover','levitate':'hover','levitating':'hover','drift':'hover','drifting':'hover',
+  'glide':'hover','gliding':'hover','soar':'hover',
   // bounce
   'bounce':'bounce','bouncing':'bounce','bounces':'bounce','jump':'bounce','jumping':'bounce',
   'jumps':'bounce','hop':'bounce','hopping':'bounce','spring':'bounce','springing':'bounce',
+  'rebound':'bounce','boing':'bounce',
   // pulse
   'pulse':'pulse','pulsing':'pulse','pulses':'pulse','pulsate':'pulse','pulsating':'pulse',
-  'throb':'pulse','throbbing':'pulse',
+  'throb':'pulse','throbbing':'pulse','beat':'pulse','beating':'pulse','heartbeat':'heartbeat',
   // wiggle
   'wiggle':'wiggle','wiggling':'wiggle','wiggles':'wiggle','shake':'wiggle','shaking':'wiggle',
   'shakes':'wiggle','shaky':'wiggle','jitter':'wiggle','jittering':'wiggle','jittery':'wiggle',
   'vibrate':'wiggle','vibrating':'wiggle','vibration':'wiggle',
-  'tremble':'wiggle','trembling':'wiggle','quake':'wiggle','quaking':'wiggle',
+  'tremble':'wiggle','trembling':'wiggle','quake':'wiggle','quaking':'wiggle','wobble':'wiggle',
   // flicker
   'flicker':'flicker','flickering':'flicker','flickers':'flicker','glitch':'flicker',
   'glitching':'flicker','glitchy':'flicker','blink':'flicker','blinking':'flicker',
   'blinks':'flicker','strobe':'flicker','strobing':'flicker','flash':'flicker','flashing':'flicker',
+  'flashes':'flicker','twinkle':'flicker','twinkling':'flicker',
   // slide
-  'slide':'slide','sliding':'slide','slides':'slide','glide':'slide','gliding':'slide',
+  'slide':'slide','sliding':'slide','slides':'slide',
+  'move':'slide','moving':'slide','pan':'slide','panning':'slide','sweep':'slide',
   // fade
-  'fade':'fade','fading':'fade','fades':'fade','dim':'fade','dimming':'fade',
+  'fade':'fade','fading':'fade','fades':'fade','dim':'fade','dimming':'fade','disappear':'fade','vanish':'fade',
+  // grow / shrink → map to existing animations
+  'grow':'popIn','growing':'popIn','expand':'popIn','expanding':'popIn','enlarge':'popIn',
+  'shrink':'fade','shrinking':'fade','contract':'fade','contracting':'fade','scale':'popIn',
+  // fly
+  'fly':'meteor','flying':'meteor','flies':'meteor','soaring':'meteor','zoom':'meteor','zooming':'meteor',
+  'launch':'meteor','launching':'meteor','shoot':'meteor','shooting':'meteor',
   // fadeIn
   'materialize':'fadeIn','materializing':'fadeIn',
   // tornado
   'tornado':'tornado','vortex':'tornado','swirl':'tornado','swirling':'tornado',
-  'cyclone':'tornado','whirlwind':'tornado','spiral':'tornado','spiraling':'tornado',
+  'cyclone':'tornado','whirlwind':'tornado','spiral':'tornado','spiraling':'tornado','twisting':'tornado',
   // rubberBand
   'rubber':'rubberBand','elastic':'rubberBand','squash':'rubberBand',
   'stretch':'rubberBand','stretching':'rubberBand','jelly':'rubberBand','squishy':'rubberBand','rubbery':'rubberBand',
   // Physics & Math
-  'orbit':'orbit','orbiting':'orbit','orbits':'orbit','revolve':'orbit','revolving':'orbit','circling':'orbit',
+  'orbit':'orbit','orbiting':'orbit','orbits':'orbit','revolving':'orbit','circling':'orbit',
   'pendulum':'pendulum','swing':'pendulum','swinging':'pendulum','sway':'pendulum','swaying':'pendulum',
-  'wave':'sineWave','waving':'sineWave','wavy':'sineWave','ripple':'sineWave',
-  'lissajous':'lissajous','pattern':'lissajous',
+  'wave':'sineWave','waving':'sineWave','wavy':'sineWave','ripple':'sineWave','undulate':'sineWave',
+  'lissajous':'lissajous',
   'zigzag':'zigzag','zigzagging':'zigzag','zig':'zigzag','zag':'zigzag',
-  'breathe':'breathe','breathing':'breathe',
-  'gravity':'gravityBounce','falling':'gravityBounce','fall':'gravityBounce','drop':'gravityBounce',
+  'breathe':'breathe','breathing':'breathe','inhale':'breathe','exhale':'breathe',
+  'gravity':'gravityBounce','falling':'gravityBounce','fall':'gravityBounce','drop':'gravityBounce','plummet':'gravityBounce',
   'snap':'elasticSnap','snapping':'elasticSnap',
-  'meteor':'meteor','shooting':'meteor','comet':'meteor','fly':'meteor','flying':'meteor',
-  'heartbeat':'heartbeat','pump':'heartbeat','pumping':'heartbeat',
+  'meteor':'meteor','comet':'meteor',
+  'pump':'heartbeat','pumping':'heartbeat',
   'figure8':'figure8','infinity':'figure8',
+  // Canonical camelCase keys (direct preset lookup)
   'popin':'popIn','popIn':'popIn','pop-in':'popIn','fadein':'fadeIn','fadeIn':'fadeIn','fade-in':'fadeIn',
-  'fadeout':'fadeOut','fadeOut':'fadeOut','fade-out':'fadeOut',
+  'fadeout':'fade','fade-out':'fade',
   'slidefromleft':'slideFromLeft','slideFromLeft':'slideFromLeft',
   'slidefromright':'slideFromRight','slideFromRight':'slideFromRight',
   'slidefromtop':'slideFromTop','slideFromTop':'slideFromTop',
@@ -129,15 +181,24 @@ const POSITION_WORDS: Record<string, string> = {
   'left':'left','right':'right',
   'center':'center','centered':'center','centre':'center','middle':'center',
   'top':'top','bottom':'bottom','upper':'top','lower':'bottom',
+  // Additional directional aliases
+  'up':'top','down':'bottom','above':'top','below':'bottom',
+  'floor':'bottom','ceiling':'top','ground':'bottom',
+  'topleft':'top-left','top-left':'top-left','upperleft':'top-left','upper-left':'top-left',
+  'topright':'top-right','top-right':'top-right','upperright':'top-right','upper-right':'top-right',
+  'bottomleft':'bottom-left','bottom-left':'bottom-left','lowerleft':'bottom-left','lower-left':'bottom-left',
+  'bottomright':'bottom-right','bottom-right':'bottom-right','lowerright':'bottom-right','lower-right':'bottom-right',
+  'foreground':'center','background':'center',
 };
 
 // ── Size modifiers ──
 const SIZE_WORDS: Record<string, string> = {
-  'tiny':'tiny','mini':'tiny','miniature':'tiny','teeny':'tiny',
-  'small':'small','little':'small','petite':'small','compact':'small',
-  'normal':'normal','medium':'normal','regular':'normal','default':'normal',
-  'large':'large','big':'large','huge':'large','enormous':'large',
-  'giant':'huge','massive':'huge','gigantic':'huge','colossal':'huge',
+  'tiny':'tiny','mini':'tiny','miniature':'tiny','teeny':'tiny','microscopic':'tiny','nano':'tiny','itty':'tiny',
+  'small':'small','little':'small','petite':'small','compact':'small','slight':'small',
+  'normal':'normal','medium':'normal','regular':'normal','default':'normal','moderate':'normal',
+  'large':'large','big':'large','huge':'large','enormous':'large','fat':'large',
+  'giant':'huge','massive':'huge','gigantic':'huge','colossal':'huge','immense':'huge','grand':'huge','majestic':'huge',
+  'full':'huge','fullsize':'huge','maximum':'huge','max':'huge',
 };
 
 // ── Speed modifiers ──
@@ -358,16 +419,31 @@ export function parsePrompt(text: string): ParsedIntent {
   }
 
   let detectedCount = 1;
-  const pluralTriggers = ['many', 'lots', 'swarm', 'group', 'dozen', 'hundred', 'pile', 'clutter', 'particles', 'swarm'];
-  const isPlural = pluralTriggers.some(t => lower.includes(t)) || 
-                   ['circles', 'squares', 'stars', 'hearts', 'dots'].some(p => lower.includes(p));
-  
-  if (isPlural) detectedCount = 28;
-  
-  try {
-    const num = (doc.clone() as any).numbers().get(0);
-    if (typeof num === 'number' && num > 0) detectedCount = num;
-  } catch (e) {}
+
+  // ── Number Extraction ──
+  // Priority 1: Regex digit match (e.g. "10 squares", "3 balls")
+  const digitMatch = lower.match(/\b(\d+)\b/);
+  if (digitMatch) {
+    const parsed = parseInt(digitMatch[1], 10);
+    if (parsed > 0 && parsed <= 500) {
+      detectedCount = parsed;
+    }
+  } else {
+    // Priority 2: Compromise NLP number words (e.g. "ten circles")
+    try {
+      const numData = (doc.clone() as any).numbers().json() as Array<{ normal?: number }>;
+      if (numData && numData.length > 0 && typeof numData[0].normal === 'number') {
+        const n = numData[0].normal;
+        if (n > 0 && n <= 500) detectedCount = n;
+      }
+    } catch (_e) {}
+
+    // Priority 3: Plural trigger words → default to 12 if no number given
+    const pluralTriggers = ['many', 'lots', 'swarm', 'group', 'dozen', 'hundred', 'pile', 'clutter', 'particles'];
+    const isPlural = pluralTriggers.some(t => lower.includes(t)) ||
+                     ['circles','squares','stars','hearts','dots','balls','cubes','triangles','spheres','polygons'].some(p => lower.includes(p));
+    if (isPlural && detectedCount === 1) detectedCount = 12;
+  }
 
   let detectedLayout: 'single' | 'scatter' | 'grid' | 'spiral' | 'row' = detectedCount > 1 ? 'scatter' : 'single';
   if (lower.includes('grid') || lower.includes('matrix')) detectedLayout = 'grid';
